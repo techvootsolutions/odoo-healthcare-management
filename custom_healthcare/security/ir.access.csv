@@ -1,0 +1,103 @@
+id,name,model_id,group_id/id,operation,domain
+access_healthcare_practice_user,healthcare.practice.user,healthcare.practice,custom_healthcare.group_healthcare_user,r,
+access_healthcare_practice_manager,healthcare.practice.manager,healthcare.practice,custom_healthcare.group_healthcare_manager,cru,
+access_healthcare_practice_admin,healthcare.practice.admin,healthcare.practice,custom_healthcare.group_healthcare_admin,crud,
+healthcare_practice_company_rule,Healthcare Practice multi-company,healthcare.practice,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_patient_user,healthcare.patient.user,healthcare.patient,custom_healthcare.group_healthcare_user,r,
+access_healthcare_patient_gp,healthcare.patient.gp,healthcare.patient,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_patient_coordinator,healthcare.patient.coordinator,healthcare.patient,custom_healthcare.group_healthcare_coordinator,ru,
+access_healthcare_patient_manager,healthcare.patient.manager,healthcare.patient,custom_healthcare.group_healthcare_manager,crud,
+healthcare_patient_portal_rule,Portal: own patient record,healthcare.patient,base.group_portal,r,"[('partner_id', '=', user.partner_id.id)]"
+healthcare_patient_company_rule,Healthcare Patient multi-company,healthcare.patient,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_appointment_user,healthcare.appointment.user,healthcare.appointment,custom_healthcare.group_healthcare_user,cru,
+access_healthcare_appointment_manager,healthcare.appointment.manager,healthcare.appointment,custom_healthcare.group_healthcare_manager,crud,
+healthcare_appointment_portal_rule,Portal: own appointments,healthcare.appointment,base.group_portal,r,"[('patient_id.partner_id', '=', user.partner_id.id)]"
+healthcare_appointment_company_rule,Healthcare Appointment multi-company,healthcare.appointment,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_consultation_gp,healthcare.consultation.gp,healthcare.consultation,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_consultation_manager,healthcare.consultation.manager,healthcare.consultation,custom_healthcare.group_healthcare_manager,crud,
+healthcare_consultation_company_rule,Healthcare Consultation multi-company,healthcare.consultation,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_care_plan_user,healthcare.care.plan.user,healthcare.care.plan,custom_healthcare.group_healthcare_user,r,
+access_healthcare_care_plan_coordinator,healthcare.care.plan.coordinator,healthcare.care.plan,custom_healthcare.group_healthcare_coordinator,cru,
+access_healthcare_care_plan_manager,healthcare.care.plan.manager,healthcare.care.plan,custom_healthcare.group_healthcare_manager,crud,
+healthcare_care_plan_portal_rule,Portal: own care plans,healthcare.care.plan,base.group_portal,r,"[('patient_id.partner_id', '=', user.partner_id.id)]"
+healthcare_care_plan_company_rule,Healthcare Care Plan multi-company,healthcare.care.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_care_plan_line_user,healthcare.care.plan.line.user,healthcare.care.plan.line,custom_healthcare.group_healthcare_user,r,
+access_healthcare_care_plan_line_coordinator,healthcare.care.plan.line.coordinator,healthcare.care.plan.line,custom_healthcare.group_healthcare_coordinator,cru,
+access_healthcare_care_plan_line_manager,healthcare.care.plan.line.manager,healthcare.care.plan.line,custom_healthcare.group_healthcare_manager,crud,
+access_healthcare_care_plan_line_portal,healthcare.care.plan.line.portal,healthcare.care.plan.line,base.group_portal,r,
+healthcare_care_plan_line_company_rule,Healthcare Care Plan Line multi-company,healthcare.care.plan.line,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_referral_user,healthcare.referral.user,healthcare.referral,custom_healthcare.group_healthcare_user,r,
+access_healthcare_referral_gp,healthcare.referral.gp,healthcare.referral,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_referral_manager,healthcare.referral.manager,healthcare.referral,custom_healthcare.group_healthcare_manager,crud,
+healthcare_referral_company_rule,Healthcare Referral multi-company,healthcare.referral,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_disease_type_user,healthcare.disease.type.user,healthcare.disease.type,custom_healthcare.group_healthcare_user,r,
+access_healthcare_disease_type_manager,healthcare.disease.type.manager,healthcare.disease.type,custom_healthcare.group_healthcare_manager,crud,
+access_healthcare_disease_type_portal,healthcare.disease.type.portal,healthcare.disease.type,base.group_portal,r,
+access_healthcare_disease_registry_user,healthcare.disease.registry.user,healthcare.disease.registry,custom_healthcare.group_healthcare_user,r,
+access_healthcare_disease_registry_coordinator,healthcare.disease.registry.coordinator,healthcare.disease.registry,custom_healthcare.group_healthcare_coordinator,cru,
+access_healthcare_disease_registry_manager,healthcare.disease.registry.manager,healthcare.disease.registry,custom_healthcare.group_healthcare_manager,crud,
+healthcare_disease_registry_company_rule,Healthcare Disease Registry multi-company,healthcare.disease.registry,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_dashboard_user,healthcare.dashboard.user,healthcare.dashboard,custom_healthcare.group_healthcare_user,crud,
+access_healthcare_lab_test_type_user,healthcare.lab.test.type.user,healthcare.lab.test.type,custom_healthcare.group_healthcare_user,r,
+access_healthcare_lab_test_type_manager,healthcare.lab.test.type.manager,healthcare.lab.test.type,custom_healthcare.group_healthcare_manager,crud,
+access_healthcare_lab_test_type_portal,healthcare.lab.test.type.portal,healthcare.lab.test.type,base.group_portal,r,
+access_healthcare_lab_request_user,healthcare.lab.request.user,healthcare.lab.request,custom_healthcare.group_healthcare_user,r,
+access_healthcare_lab_request_gp,healthcare.lab.request.gp,healthcare.lab.request,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_lab_request_manager,healthcare.lab.request.manager,healthcare.lab.request,custom_healthcare.group_healthcare_manager,crud,
+healthcare_lab_request_portal_rule,Portal: own lab requests,healthcare.lab.request,base.group_portal,r,"[('patient_id.partner_id', '=', user.partner_id.id)]"
+healthcare_lab_request_company_rule,Healthcare Lab Request multi-company,healthcare.lab.request,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_lab_request_line_user,healthcare.lab.request.line.user,healthcare.lab.request.line,custom_healthcare.group_healthcare_user,r,
+access_healthcare_lab_request_line_gp,healthcare.lab.request.line.gp,healthcare.lab.request.line,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_lab_request_line_manager,healthcare.lab.request.line.manager,healthcare.lab.request.line,custom_healthcare.group_healthcare_manager,crud,
+access_healthcare_lab_request_line_portal,healthcare.lab.request.line.portal,healthcare.lab.request.line,base.group_portal,r,
+healthcare_lab_request_line_company_rule,Healthcare Lab Request Line multi-company,healthcare.lab.request.line,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_medicine_user,healthcare.medicine.user,healthcare.medicine,custom_healthcare.group_healthcare_user,r,
+access_healthcare_medicine_manager,healthcare.medicine.manager,healthcare.medicine,custom_healthcare.group_healthcare_manager,crud,
+access_healthcare_medicine_portal,healthcare.medicine.portal,healthcare.medicine,base.group_portal,r,
+access_healthcare_prescription_user,healthcare.prescription.user,healthcare.prescription,custom_healthcare.group_healthcare_user,r,
+access_healthcare_prescription_gp,healthcare.prescription.gp,healthcare.prescription,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_prescription_manager,healthcare.prescription.manager,healthcare.prescription,custom_healthcare.group_healthcare_manager,crud,
+healthcare_prescription_portal_rule,Portal: own prescriptions,healthcare.prescription,base.group_portal,r,"[('patient_id.partner_id', '=', user.partner_id.id)]"
+healthcare_prescription_company_rule,Healthcare Prescription multi-company,healthcare.prescription,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_prescription_line_user,healthcare.prescription.line.user,healthcare.prescription.line,custom_healthcare.group_healthcare_user,r,
+access_healthcare_prescription_line_gp,healthcare.prescription.line.gp,healthcare.prescription.line,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_prescription_line_manager,healthcare.prescription.line.manager,healthcare.prescription.line,custom_healthcare.group_healthcare_manager,crud,
+access_healthcare_prescription_line_portal,healthcare.prescription.line.portal,healthcare.prescription.line,base.group_portal,r,
+healthcare_prescription_line_company_rule,Healthcare Prescription Line multi-company,healthcare.prescription.line,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_allied_session_user,healthcare.allied.session.user,healthcare.allied.session,custom_healthcare.group_healthcare_user,r,
+access_healthcare_allied_session_gp,healthcare.allied.session.gp,healthcare.allied.session,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_allied_session_coordinator,healthcare.allied.session.coordinator,healthcare.allied.session,custom_healthcare.group_healthcare_coordinator,cru,
+access_healthcare_allied_session_manager,healthcare.allied.session.manager,healthcare.allied.session,custom_healthcare.group_healthcare_manager,crud,
+healthcare_allied_session_company_rule,Healthcare Allied Session multi-company,healthcare.allied.session,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_ward_user,healthcare.ward.user,healthcare.ward,custom_healthcare.group_healthcare_user,r,
+access_healthcare_ward_manager,healthcare.ward.manager,healthcare.ward,custom_healthcare.group_healthcare_manager,cru,
+access_healthcare_ward_admin,healthcare.ward.admin,healthcare.ward,custom_healthcare.group_healthcare_admin,crud,
+healthcare_ward_company_rule,Healthcare Ward multi-company,healthcare.ward,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_room_user,healthcare.room.user,healthcare.room,custom_healthcare.group_healthcare_user,r,
+access_healthcare_room_manager,healthcare.room.manager,healthcare.room,custom_healthcare.group_healthcare_manager,cru,
+access_healthcare_room_admin,healthcare.room.admin,healthcare.room,custom_healthcare.group_healthcare_admin,crud,
+healthcare_room_company_rule,Healthcare Room multi-company,healthcare.room,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_bed_user,healthcare.bed.user,healthcare.bed,custom_healthcare.group_healthcare_user,r,
+access_healthcare_bed_gp,healthcare.bed.gp,healthcare.bed,custom_healthcare.group_healthcare_gp,ru,
+access_healthcare_bed_coordinator,healthcare.bed.coordinator,healthcare.bed,custom_healthcare.group_healthcare_coordinator,ru,
+access_healthcare_bed_manager,healthcare.bed.manager,healthcare.bed,custom_healthcare.group_healthcare_manager,cru,
+access_healthcare_bed_admin,healthcare.bed.admin,healthcare.bed,custom_healthcare.group_healthcare_admin,crud,
+healthcare_bed_company_rule,Healthcare Bed multi-company,healthcare.bed,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_admission_user,healthcare.admission.user,healthcare.admission,custom_healthcare.group_healthcare_user,r,
+access_healthcare_admission_gp,healthcare.admission.gp,healthcare.admission,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_admission_coordinator,healthcare.admission.coordinator,healthcare.admission,custom_healthcare.group_healthcare_coordinator,cru,
+access_healthcare_admission_manager,healthcare.admission.manager,healthcare.admission,custom_healthcare.group_healthcare_manager,crud,
+healthcare_admission_company_rule,Healthcare Admission multi-company,healthcare.admission,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_bed_transfer_user,healthcare.bed.transfer.user,healthcare.bed.transfer,custom_healthcare.group_healthcare_user,r,
+access_healthcare_bed_transfer_gp,healthcare.bed.transfer.gp,healthcare.bed.transfer,custom_healthcare.group_healthcare_gp,cru,
+access_healthcare_bed_transfer_coordinator,healthcare.bed.transfer.coordinator,healthcare.bed.transfer,custom_healthcare.group_healthcare_coordinator,cru,
+access_healthcare_bed_transfer_manager,healthcare.bed.transfer.manager,healthcare.bed.transfer,custom_healthcare.group_healthcare_manager,crud,
+healthcare_bed_transfer_company_rule,Healthcare Bed Transfer multi-company,healthcare.bed.transfer,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_bed_transfer_wizard_gp,healthcare.bed.transfer.wizard.gp,healthcare.bed.transfer.wizard,custom_healthcare.group_healthcare_gp,crud,
+access_healthcare_bed_transfer_wizard_coordinator,healthcare.bed.transfer.wizard.coordinator,healthcare.bed.transfer.wizard,custom_healthcare.group_healthcare_coordinator,crud,
+access_healthcare_alert_user,healthcare.alert.user,healthcare.alert,custom_healthcare.group_healthcare_user,ru,
+access_healthcare_alert_manager,healthcare.alert.manager,healthcare.alert,custom_healthcare.group_healthcare_manager,crud,
+healthcare_alert_company_rule,Healthcare Alert multi-company,healthcare.alert,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_population_report_user,healthcare.population.report.user,healthcare.population.report,custom_healthcare.group_healthcare_user,r,
+healthcare_population_report_company_rule,Healthcare Population Report multi-company,healthcare.population.report,,crud,"[('company_id', 'in', company_ids)]"
+access_healthcare_demo_seeder_admin,healthcare.demo.seeder.admin,healthcare.demo.seeder,custom_healthcare.group_healthcare_admin,crud,

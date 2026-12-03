@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="custom_healthcare.HealthcareChart">
+        <div class="hc-chart" t-att-style="'height:' + this.props.height + 'px'">
+            <canvas t-ref="this.canvasRef" role="img" t-att-aria-label="this.props.ariaLabel"/>
+        </div>
+    </t>
+
+    <!-- Card header with optional chart/table toggle -->
+    <t t-name="custom_healthcare.CardHead">
+        <div class="hc-card__head">
+            <div>
+                <h3 t-out="title"/>
+                <p t-if="sub" t-out="sub"/>
+            </div>
+            <button t-if="tableKey" type="button" class="hc-ghost-btn"
+                    t-on-click="() => this.toggleTable(tableKey)"
+                    t-att-title="this.state.tableView[tableKey] ? 'Show chart' : 'Show data table'">
+                <i class="oi" t-att-data-icon="this.state.tableView[tableKey] ? 'bar_chart' : 'table_chart'"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="custom_healthcare.Dashboard">
+        <Layout display="this.display" className="'o_healthcare_dashboard'">
+            <div class="hc-dash" t-att-class="{ 'is-reloading': this.state.loading and this.state.data }">
+
+                <!-- ============ HEADER + FILTERS ============ -->
+                <header class="hc-hero">
+                    <div class="hc-hero__copy">
+                        <p class="hc-eyebrow"><i class="oi me-1" data-icon="cardiology"/> Care Operations Platform</p>
+                        <h1 t-out="this.state.data ? this.state.data.title : 'Healthcare Analytics'"/>
+                        <p class="hc-hero__sub" t-if="this.state.data" t-out="this.state.data.subtitle"/>
+                    </div>
+                    <div class="hc-filters" t-if="this.state.data">
+                        <div class="hc-segmented" role="group" aria-label="Period">
+                            <t t-foreach="this.periods" t-as="p" t-key="p.value">
+                                <button type="button" t-att-class="{ 'is-active': this.state.periodDays === p.value }"
+                                        t-on-click="() => this.setPeriod(p.value)" t-out="p.label"/>
+                            </t>
+                        </div>
+                        <select class="hc-select" t-on-change="this.onPracticeChange" aria-label="Practice">
+                            <option value="" t-att-selected="!this.state.practiceId">All practices</option>
+                            <t t-foreach="this.state.data.filters.practices" t-as="pr" t-key="pr.id">
+                                <option t-att-value="pr.id" t-att-selected="this.state.practiceId === pr.id" t-out="pr.name"/>
+                            </t>
+                        </select>
+                        <button type="button" class="hc-icon-btn" t-on-click="this.onRefresh"
+                                t-att-disabled="this.state.loading" title="Refresh">
+                            <i class="oi" t-att-class="{ 'oi-spin': this.state.loading }" data-icon="refresh"/>
+                        </button>
+                    </div>
+                </header>
+
+                <t t-if="!this.state.data">
+                    <div class="hc-skeleton">
+                        <t t-foreach="[1,2,3,4,5,6]" t-as="i" t-key="i"><div class="hc-skeleton__tile"/></t>
+                    </div>
+                </t>
+                <t t-else="">
+                    <t t-set="d" t-value="this.state.data"/>
+
+                    <!-- ============ HEADLINE KPIs ============ -->
+                    <section class="hc-kpis">
+                        <t t-foreach="d.kpis" t-as="kpi" t-key="kpi.key">
+                            <t t-set="dl" t-value="this.deltaInfo(kpi)"/>
+                            <button type="button" class="hc-kpi" t-att-class="{ ['is-' + kpi.tone]: kpi.tone, 'is-static': !kpi.action }"
+                                    t-on-click="() => this.openAction(kpi.action)">
+                                <div class="hc-kpi__top">
+                                    <span class="hc-kpi__label" t-out="kpi.label"/>
+                                    <span class="hc-kpi__icon"><i t-att-class="'oi ' + (kpi.iconClass or '')" t-att-data-icon="kpi.icon"/></span>
+                                </div>
+                                <div class="hc-kpi__value" t-out="this.fmt(kpi.value, kpi.format)"/>
+                                <div class="hc-kpi__foot">
+                                    <span t-if="dl" class="hc-delta" t-att-class="dl.cls">
+                                        <i class="oi" t-att-data-icon="dl.icon"/> <t t-out="dl.text"/>
+                                    </span>
+                                    <span class="hc-kpi__sub" t-out="kpi.sub"/>
+                                </div>
+                            </button>
+                        </t>
+                    </section>
+
+                    <!-- ============ INSIGHTS + ACTION QUEUES ============ -->
+                    <div class="hc-grid hc-grid--7-5">
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Key insights'"
+                                sub="'Generated from the selected period and practice scope.'"/>
+                            <ul class="hc-insights">
+                                <t t-foreach="d.insights" t-as="ins" t-key="ins_index">
+                                    <li t-att-class="'is-' + ins.tone">
+                                        <span class="hc-insights__icon"><i t-att-class="'oi ' + (ins.iconClass or '')" t-att-data-icon="ins.icon"/></span>
+                                        <span t-out="ins.text"/>
+                                    </li>
+                                </t>
+                                <li t-if="!d.insights.length" class="is-good">
+                                    <span class="hc-insights__icon"><i class="oi" data-icon="check"/></span>
+                                    <span>Not enough activity in this period to derive insights.</span>
+                                </li>
+                            </ul>
+                        </section>
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Action queues'"
+                                sub="'Work waiting on the team right now.'"/>
+                            <div class="hc-queues">
+                                <t t-foreach="d.queues" t-as="q" t-key="q_index">
+                                    <button type="button" class="hc-queue" t-att-class="{ ['is-' + q.tone]: true, 'is-static': !q.action }"
+                                            t-on-click="() => this.openAction(q.action)">
+                                        <span class="hc-queue__icon"><i t-att-class="'oi ' + (q.iconClass or '')" t-att-data-icon="q.icon"/></span>
+                                        <span class="hc-queue__label" t-out="q.label"/>
+                                        <span class="hc-queue__value" t-out="this.fmt(q.value)"/>
+                                        <i class="oi hc-queue__go" data-icon="keyboard_arrow_right"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- ============ CLINIC ACTIVITY ============ -->
+                    <h2 class="hc-section-title"><i class="oi oi-filled" data-icon="calendar_today"/> Clinic activity</h2>
+                    <div class="hc-grid hc-grid--8-4">
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Appointment outcomes'"
+                                sub="'Appointments per ' + d.activity.granularity + ', last ' + this.periodLabel + ', by outcome.'"
+                                tableKey="'activity'"/>
+                            <t t-if="!this.state.tableView.activity">
+                                <HealthcareChart config="this.charts.activity" height="300" ariaLabel="'Appointment outcomes over time'"/>
+                            </t>
+                            <div t-else="" class="hc-table-wrap hc-table-wrap--scroll">
+                                <table class="hc-table">
+                                    <thead><tr><th>Period</th><t t-foreach="d.activity.series" t-as="s" t-key="s.key"><th class="num" t-out="s.label"/></t></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="d.activity.labels" t-as="lbl" t-key="lbl_index">
+                                            <tr><td t-out="lbl"/><t t-foreach="d.activity.series" t-as="s" t-key="s.key"><td class="num" t-out="s.data[lbl_index]"/></t></tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead" title="'Visit mix'" sub="'Appointments by visit type.'"/>
+                            <HealthcareChart config="this.charts.visitMix" height="300" ariaLabel="'Visit mix by appointment type'"/>
+                        </section>
+                    </div>
+
+                    <!-- ============ POPULATION HEALTH ============ -->
+                    <h2 class="hc-section-title"><i class="oi oi-filled" data-icon="group"/> Population health</h2>
+                    <div class="hc-grid hc-grid--4-4-4">
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Risk stratification'"
+                                sub="d.population.high_risk + ' patients (' + d.population.high_risk_pct + '%) are high or critical risk.'"/>
+                            <HealthcareChart config="this.charts.risk" height="240" ariaLabel="'Patients by risk band'"/>
+                        </section>
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Programme compliance'"
+                                sub="d.population.care_gap_pct + '% of ' + d.population.registry_total + ' registry entries have a care gap.'"
+                                tableKey="'disease'"/>
+                            <t t-if="!this.state.tableView.disease">
+                                <HealthcareChart config="this.charts.disease" height="240" ariaLabel="'Registry compliance by disease'"/>
+                            </t>
+                            <div t-else="" class="hc-table-wrap">
+                                <table class="hc-table">
+                                    <thead><tr><th>Programme</th><th class="num">On track</th><th class="num">At risk</th><th class="num">Overdue</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="d.population.diseases" t-as="r" t-key="r_index">
+                                            <tr><td t-out="r.label"/><td class="num" t-out="r.on_track"/><td class="num" t-out="r.at_risk"/><td class="num" t-out="r.overdue"/></tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Demographics'"
+                                sub="'Registered patients by age band and gender.'"/>
+                            <HealthcareChart config="this.charts.demographics" height="240" ariaLabel="'Patients by age band and gender'"/>
+                        </section>
+                    </div>
+
+                    <!-- ============ CLINICAL QUALITY ============ -->
+                    <h2 class="hc-section-title"><i class="oi" data-icon="stethoscope"/> Clinical quality</h2>
+                    <div class="hc-grid hc-grid--6-6">
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Lab results by test'"
+                                sub="d.clinical.abnormal_pct + '% of ' + d.clinical.lab_total + ' results flagged abnormal · ' + d.clinical.tests_period + ' tests this period.'"
+                                tableKey="'labs'"/>
+                            <t t-if="!this.state.tableView.labs">
+                                <HealthcareChart config="this.charts.labs" height="250" ariaLabel="'Lab results by test, normal versus abnormal'"/>
+                            </t>
+                            <div t-else="" class="hc-table-wrap">
+                                <table class="hc-table">
+                                    <thead><tr><th>Test</th><th class="num">Normal</th><th class="num">Abnormal</th><th class="num">Abnormal %</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="d.clinical.labs" t-as="r" t-key="r_index">
+                                            <tr><td t-out="r.label"/><td class="num" t-out="r.normal"/><td class="num" t-out="r.abnormal"/><td class="num" t-out="this.pct(r.abnormal, r.normal + r.abnormal) + '%'"/></tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Referral pipeline'"
+                                sub="'Referrals that reached each stage · ' + d.clinical.active_rx + ' active prescriptions.'"/>
+                            <HealthcareChart config="this.charts.funnel" height="250" ariaLabel="'Referral pipeline by stage'"/>
+                        </section>
+                    </div>
+
+                    <!-- ============ INPATIENT ============ -->
+                    <h2 class="hc-section-title"><i class="oi" data-icon="bed"/> Inpatient &amp; beds</h2>
+                    <div class="hc-grid hc-grid--5-7">
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Bed status'"
+                                sub="d.inpatient.bed_total + ' beds across ' + d.inpatient.wards.length + ' wards.'"/>
+                            <t t-if="d.inpatient.bed_total">
+                                <div class="hc-stats">
+                                    <div><span>Occupancy</span><strong t-out="this.fmt(d.inpatient.occupancy, 'pct')"/></div>
+                                    <div><span>Inpatients</span><strong t-out="d.inpatient.current"/></div>
+                                    <div><span>Avg. stay</span><strong><t t-out="d.inpatient.alos"/> d</strong></div>
+                                    <div><span>Est. charges</span><strong><t t-out="d.inpatient.currency"/><t t-out="this.fmt(this.round(d.inpatient.charges))"/></strong></div>
+                                </div>
+                                <div class="hc-stackbar" role="img" aria-label="Beds by status">
+                                    <t t-foreach="this.bedSegments" t-as="seg" t-key="seg.key">
+                                        <span t-att-style="'width:' + seg.width + '%;background:var(' + seg.token + ')'"
+                                              t-att-title="seg.label + ': ' + seg.value"/>
+                                    </t>
+                                </div>
+                                <ul class="hc-legend">
+                                    <t t-foreach="d.inpatient.bed_status" t-as="s" t-key="s.key">
+                                        <li><i t-att-style="'background:' + this.bedColor(s.key)"/><t t-out="s.label"/> <b t-out="s.value"/></li>
+                                    </t>
+                                </ul>
+                                <h4 class="hc-subhead">Ward occupancy</h4>
+                                <div class="hc-rowbars">
+                                    <t t-foreach="d.inpatient.wards" t-as="w" t-key="w.id">
+                                        <div class="hc-rowbar">
+                                            <span class="hc-rowbar__label" t-out="w.label"/>
+                                            <span class="hc-rowbar__track">
+                                                <span class="hc-rowbar__fill" t-att-class="{ 'is-critical': w.rate >= 85 }" t-att-style="'width:' + w.rate + '%'"/>
+                                            </span>
+                                            <span class="hc-rowbar__value"><t t-out="w.occupied"/>/<t t-out="w.total"/> · <t t-out="this.round(w.rate)"/>%</span>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+                            <div t-else="" class="hc-empty"><i class="oi" data-icon="bed"/> No inpatient beds configured for this scope.</div>
+                        </section>
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Admissions vs discharges'"
+                                sub="'Patient flow per ' + d.activity.granularity + ' · ' + d.inpatient.discharged + ' discharged this period.'"/>
+                            <HealthcareChart config="this.charts.admissions" height="330" ariaLabel="'Admissions and discharges over time'"/>
+                        </section>
+                    </div>
+
+                    <!-- ============ CARE COORDINATION ============ -->
+                    <h2 class="hc-section-title"><i class="oi" data-icon="medical_services"/> Care coordination</h2>
+                    <div class="hc-grid hc-grid--7-5">
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Coordinator workload'"
+                                sub="d.coordination.done_period + ' follow-ups completed this period · ' + d.coordination.overdue + ' overdue.'"/>
+                            <div class="hc-table-wrap">
+                                <table class="hc-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Coordinator</th>
+                                            <th class="num">Caseload</th>
+                                            <th class="num">High risk</th>
+                                            <th class="num">Open tasks</th>
+                                            <th>Overdue share</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="d.coordination.coordinators" t-as="c" t-key="c.id">
+                                            <tr>
+                                                <td class="hc-table__name" t-out="c.label"/>
+                                                <td class="num" t-out="c.caseload"/>
+                                                <td class="num" t-out="c.high_risk"/>
+                                                <td class="num" t-out="c.open"/>
+                                                <td>
+                                                    <div class="hc-inline-bar">
+                                                        <span class="hc-inline-bar__track">
+                                                            <span t-att-class="c.overdue_rate > 50 ? 'is-critical' : 'is-warning'" t-att-style="'width:' + c.overdue_rate + '%'"/>
+                                                        </span>
+                                                        <span class="hc-inline-bar__value"><t t-out="c.overdue"/> · <t t-out="this.round(c.overdue_rate)"/>%</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                        <section class="hc-card">
+                            <t t-call="custom_healthcare.CardHead"
+                                title="'Open CDS alerts by type'"
+                                sub="'Clinical decision support queue.'"/>
+                            <div class="hc-rowbars hc-rowbars--roomy">
+                                <t t-foreach="d.coordination.alerts" t-as="a" t-key="a.key">
+                                    <div class="hc-rowbar">
+                                        <span class="hc-rowbar__label" t-out="a.label"/>
+                                        <span class="hc-rowbar__track">
+                                            <span class="hc-rowbar__fill" t-att-style="'width:' + (100 * a.value / this.alertMax) + '%'"/>
+                                        </span>
+                                        <span class="hc-rowbar__value" t-out="a.value"/>
+                                    </div>
+                                </t>
+                                <div t-if="!d.coordination.alerts.length" class="hc-empty"><i class="oi" data-icon="check"/> No open alerts.</div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- ============ PRACTICE BENCHMARK ============ -->
+                    <h2 class="hc-section-title"><i class="oi" data-icon="local_hospital"/> Practice benchmark</h2>
+                    <section class="hc-card">
+                        <t t-call="custom_healthcare.CardHead"
+                            title="'Practice performance'"
+                            sub="'Appointment metrics for the last ' + this.periodLabel + '; risk, follow-ups and beds as of today.'"/>
+                        <div class="hc-table-wrap">
+                            <table class="hc-table hc-table--bench">
+                                <thead>
+                                    <tr>
+                                        <th>Practice</th>
+                                        <th class="num">Patients</th>
+                                        <th class="num">Appointments</th>
+                                        <th>Attendance</th>
+                                        <th class="num">No-show</th>
+                                        <th class="num">High risk</th>
+                                        <th class="num">Overdue follow-ups</th>
+                                        <th class="num">Bed occupancy</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="d.practices" t-as="p" t-key="p.id">
+                                        <tr>
+                                            <td class="hc-table__name"><t t-out="p.label"/> <small t-if="p.code" t-out="p.code"/></td>
+                                            <td class="num" t-out="this.fmt(p.patients)"/>
+                                            <td class="num" t-out="this.fmt(p.appointments)"/>
+                                            <td>
+                                                <div class="hc-inline-bar">
+                                                    <span class="hc-inline-bar__track"><span class="is-good" t-att-style="'width:' + p.attendance + '%'"/></span>
+                                                    <span class="hc-inline-bar__value" t-out="this.fmt(p.attendance, 'pct')"/>
+                                                </div>
+                                            </td>
+                                            <td class="num">
+                                                <span t-att-class="p.no_show >= 10 ? 'hc-flag is-critical' : 'hc-flag'"><i t-if="p.no_show >= 10" class="oi oi-filled" data-icon="error"/> <t t-out="this.fmt(p.no_show, 'pct')"/></span>
+                                            </td>
+                                            <td class="num" t-out="this.fmt(p.high_risk, 'pct')"/>
+                                            <td class="num" t-out="this.fmt(p.overdue)"/>
+                                            <td class="num" t-out="p.occupancy === null ? '–' : this.fmt(p.occupancy, 'pct')"/>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </t>
+            </div>
+        </Layout>
+    </t>
+</templates>

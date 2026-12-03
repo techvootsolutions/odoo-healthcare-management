@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- /my home tiles (Odoo 20: portal cards are portal.entry records).
+         Visibility per user: portal.entry._filter_visible_portal_cards -->
+    <record id="portal_entry_healthcare" model="portal.entry">
+        <field name="name">My Healthcare</field>
+        <field name="description">Your appointments, care plans and results</field>
+        <field name="url">/my/healthcare</field>
+        <field name="image" type="bytes" file="web/static/img/smiling_face.svg"/>
+        <field name="category">service_category</field>
+        <field name="is_config_card" eval="True"/>
+        <field name="sequence" eval="400"/>
+    </record>
+
+    <record id="portal_entry_healthcare_gp" model="portal.entry">
+        <field name="name">GP Workspace</field>
+        <field name="description">Today's clinic, upcoming visits and alerts</field>
+        <field name="url">/my/healthcare/gp</field>
+        <field name="image" type="bytes" file="web/static/img/folder.svg"/>
+        <field name="category">service_category</field>
+        <field name="is_config_card" eval="True"/>
+        <field name="sequence" eval="410"/>
+    </record>
+
+    <record id="portal_entry_healthcare_coordinator" model="portal.entry">
+        <field name="name">Care Coordinator</field>
+        <field name="description">Caseload, overdue follow-ups and alerts</field>
+        <field name="url">/my/healthcare/coordinator</field>
+        <field name="image" type="bytes" file="web/static/img/empty_folder.svg"/>
+        <field name="category">service_category</field>
+        <field name="is_config_card" eval="True"/>
+        <field name="sequence" eval="420"/>
+    </record>
+</odoo>
